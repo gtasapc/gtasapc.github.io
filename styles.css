@@ -1,5 +1,5 @@
 /* ============================================================
-   SAPC — Motion Graphics Editorial System
+   SAPC - Motion Graphics Stylesheet
    Palette sampled directly from the uploaded SAPC artwork:
    - Deep ink:        #0d0c0b
    - Charcoal slab:   #161412
@@ -672,10 +672,168 @@ main {
   color: var(--terracotta);
 }
 
+/* ---------------- In-Game Preview Gallery ---------------- */
+
+.preview-section {
+  padding-top: clamp(2.5rem, 5.5vw, 4rem);
+  padding-bottom: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.preview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 2.65rem);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  color: var(--sand-bright);
+}
+
+.preview-hint {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--sand-muted);
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.preview-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 693 / 318;
+  overflow: hidden;
+  background-color: var(--charcoal);
+  box-shadow: 0 0 0 0 var(--terracotta);
+  transition:
+    transform 260ms var(--ease-expo),
+    box-shadow 260ms var(--ease-expo);
+}
+
+.preview-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms var(--ease-expo);
+}
+
+.preview-shot:hover,
+.preview-shot:focus-visible {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 0 var(--terracotta);
+}
+
+.preview-shot:hover img,
+.preview-shot:focus-visible img {
+  transform: scale(1.03);
+}
+
+/* ---------------- Lightbox Modal ---------------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background-color: rgba(13, 12, 11, 0.92);
+  opacity: 0;
+  transition: opacity 220ms var(--ease-expo);
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+}
+
+.lightbox-inner {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lightbox-counter {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--gold);
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lightbox-btn {
+  padding: 0.42rem 0.8rem;
+  background-color: var(--charcoal);
+  color: var(--sand-bright);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 180ms var(--ease-expo), color 180ms var(--ease-expo);
+}
+
+.lightbox-btn:hover {
+  background-color: var(--sand);
+  color: var(--ink-bg);
+}
+
+.lightbox-close {
+  background-color: var(--terracotta);
+  color: var(--ink-bg);
+  font-weight: 500;
+}
+
+.lightbox-close:hover {
+  background-color: var(--terracotta-hover);
+  color: var(--ink-bg);
+}
+
+.lightbox-frame {
+  background-color: var(--ink-bg);
+  box-shadow: 6px 6px 0 0 var(--terracotta);
+}
+
+.lightbox-frame img {
+  width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+}
+
 /* ---------------- Two-Slab Graphic Info Section ---------------- */
 
 .slabs-section {
-  padding-block: clamp(2.5rem, 5.5vw, 4.25rem);
+  padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
+  padding-bottom: clamp(2.5rem, 5.5vw, 4.25rem);
 }
 
 .slabs-grid {
@@ -973,6 +1131,10 @@ main {
   .hero-visual {
     justify-content: flex-start;
     padding: 1rem 0 1.25rem 1rem;
+  }
+
+  .preview-grid {
+    grid-template-columns: 1fr;
   }
 
   .slabs-grid {

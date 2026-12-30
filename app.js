@@ -49,13 +49,13 @@
         const obs = new IntersectionObserver(
           (entries, observer) => {
             entries.forEach((entry) => {
-              if (entry.isIntersecting) {
+              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
                 entry.target.classList.add('is-visible');
                 observer.unobserve(entry.target);
               }
             });
           },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }
         );
         scrollItems.forEach((el) => obs.observe(el));
       }
@@ -534,7 +534,92 @@
   }
 
   /* ------------------------------------------------------------
-     6. Seasonal Snowfall Engine (Dec 20 – Jan 20)
+     6. Preview Lightbox
+     ------------------------------------------------------------ */
+
+  function initPreviewLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const counterEl = document.getElementById('lightbox-counter');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+    const closeBtn = document.getElementById('lightbox-close');
+    const triggers = Array.from(document.querySelectorAll('.preview-shot'));
+
+    if (!lightbox || !lightboxImg || triggers.length === 0) return;
+
+    const shots = triggers.map((btn) => {
+      const img = btn.querySelector('img');
+      return {
+        src: img ? img.src : '',
+        alt: img ? img.alt : 'SAPC preview screenshot',
+      };
+    });
+
+    let activeIndex = 0;
+    let lastTrigger = null;
+
+    function showIndex(idx) {
+      activeIndex = (idx + shots.length) % shots.length;
+      const shot = shots[activeIndex];
+      lightboxImg.src = shot.src;
+      lightboxImg.alt = shot.alt;
+      if (counterEl) {
+        counterEl.textContent = `${activeIndex + 1} / ${shots.length}`;
+      }
+    }
+
+    function openLightbox(idx, trigger) {
+      lastTrigger = trigger || null;
+      showIndex(idx);
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        lightbox.classList.add('is-open');
+      });
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('is-open');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        if (!lightbox.classList.contains('is-open')) {
+          lightbox.hidden = true;
+        }
+      }, prefersReducedMotion ? 0 : 200);
+      if (lastTrigger) {
+        lastTrigger.focus();
+        lastTrigger = null;
+      }
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => openLightbox(idx, btn));
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => showIndex(activeIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => showIndex(activeIndex + 1));
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.hidden) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        showIndex(activeIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        showIndex(activeIndex + 1);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------
+     7. Seasonal Snowfall Engine (Dec 20 – Jan 20)
      ------------------------------------------------------------ */
 
   function isSnowSeason(now = new Date()) {
@@ -717,6 +802,7 @@
   initChoreography();
   initArtParallax();
   initMarquee();
+  initPreviewLightbox();
   initGitHubData();
   initSnowfall();
 })();
